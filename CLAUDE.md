@@ -18,6 +18,7 @@ Même nature que Zeste : **une seule page `index.html` autonome, sans build**, v
 | `sql/valora-setup.sql` (+ `-retour`) | schéma `valora` : état synchronisé, photos, quota des estimations |
 | `sql/valora-import-prets.sql` | copie des prêts de Zeste vers VALORA (jamais de déplacement, rejouable) |
 | `supabase/functions/valora-montre-cote/` | estimation de la valeur des montres (Claude + recherche web, contrôles anti-invention, BCE) |
+| **Face ID** (`index.html`, bloc « FACE ID ») | passkey WebAuthn ; même code que Zeste, `FID_APPLI = 'valora'` (clés propres à VALORA) ; la fonction `zeste-passkey` et ses tables vivent dans le dépôt Zeste, comme le cours de l'or ; procédure : `~/projects/zeste` → `MISE-EN-LIGNE-ACCUEIL-DOCUMENTS-FACEID.md` ; essai local : `ZESTE_DIR=<dépôt Zeste contenant zeste-passkey>` |
 | `outils/sauvegarde-valora.sh` | sauvegarde lecture seule du schéma `valora` (sur le serveur) |
 | `MISE-EN-LIGNE.md` | procédure du jour J (rien n'est en production au 19/11/2026) |
 | `tests/` | bancs (voir plus bas) |
