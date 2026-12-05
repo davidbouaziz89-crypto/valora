@@ -1,6 +1,6 @@
 /* Service Worker VALORA — hors-ligne (même fonctionnement que celui de Zeste, sans notifications push)
    ⚠️ Toute modification de l'appli publiée : incrémenter CACHE, sinon les téléphones gardent l'ancienne version. */
-const CACHE = 'valora-v3';
+const CACHE = 'valora-v4'; // v4 : connexion avec Face ID (12/2026)
 const ASSETS = [
   './',
   './index.html',

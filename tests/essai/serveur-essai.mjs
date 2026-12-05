@@ -19,6 +19,10 @@ if (path.resolve(RACINE, '..', 'zeste') !== path.resolve(ZESTE)) console.warn('�
 const PORT = Number(process.argv[2] || 8777);
 const U = '44444444-4444-4444-8444-444444444444';
 const db = await nouvelleBase();
+// Face ID : la fonction et ses tables vivent dans le dépôt Zeste (comme le cours de l'or) ; branchées si elles y sont
+const FICHIER_PASSKEY = path.join(ZESTE, 'supabase/functions/zeste-passkey/index.ts');
+let traiterPasskey = null;
+if (existsSync(FICHIER_PASSKEY)) { await db.exec(readFileSync(path.join(ZESTE, 'sql/zeste-passkey.sql'), 'utf8')); traiterPasskey = (await import(FICHIER_PASSKEY)).traiter; }
 await creerUtilisateur(db, U, 'essai@valora.local');
 const journal = { ecritures: [], estimations: 0 };
 
@@ -39,7 +43,10 @@ const fauxSwissquote = () => { const m = 112.4 * 31.1034768;
 const fausseBce = () => new Response(`<Cube><Cube time='${new Date().toISOString().slice(0, 10)}'><Cube currency='USD' rate='1.08'/><Cube currency='ILS' rate='3.95'/><Cube currency='CHF' rate='0.94'/></Cube></Cube>`);
 const fauxReseau = async (url, init = {}) => {
   const u = new URL(url), h = init.headers || {};
-  if (u.pathname === '/auth/v1/user') { const uid = uidDe(h.Authorization); return new Response(JSON.stringify(uid ? { id: uid } : { msg: 'jeton invalide' }), { status: uid ? 200 : 401 }); }
+  if (u.pathname === '/auth/v1/user') { const uid = uidDe(h.Authorization); return new Response(JSON.stringify(uid ? { id: uid, email: 'essai@valora.local' } : { msg: 'jeton invalide' }), { status: uid ? 200 : 401 }); }
+  // faux serveur d'authentification pour Face ID : lien à usage unique puis session du compte d'essai
+  if (u.pathname === '/auth/v1/admin/generate_link') return new Response(JSON.stringify(h.Authorization === 'Bearer cle-service' ? { hashed_token: 'jeton-unique-essai', id: U } : {}), { status: h.Authorization === 'Bearer cle-service' ? 200 : 401 });
+  if (u.pathname === '/auth/v1/verify') return new Response(JSON.stringify({ access_token: 'jeton-' + U, refresh_token: 'rafraichir-essai', expires_in: 3600, user: { id: U } }));
   if (u.pathname.startsWith('/rest/v1/rpc/')) {
     try { const r = await appelRpc(u.pathname.split('/').pop(), JSON.parse(init.body || '{}'), h.Authorization); return new Response(r == null ? '' : JSON.stringify(r)); }
     catch (e) { return new Response(JSON.stringify({ message: e.message }), { status: 400 }); }
@@ -131,6 +138,7 @@ window.supabase = { createClient(url, cle, opts){
       onAuthStateChange(cb){ ec.push(cb); setTimeout(()=>cb(co()?'INITIAL_SESSION':'SIGNED_OUT', co()?session:null), 0); return { data:{ subscription:{ unsubscribe(){} } } }; },
       async getSession(){ return { data:{ session: co()?session:null } }; },
       async signInWithPassword(){ localStorage.removeItem('bouchon_deconnecte'); ec.forEach(cb=>cb('SIGNED_IN', session)); return { data:{ session, user:U }, error:null }; },
+      async setSession(j){ if(!j || j.access_token !== session.access_token) return { error:{ message:'session refusée' } }; localStorage.removeItem('bouchon_deconnecte'); ec.forEach(cb=>cb('SIGNED_IN', session)); return { data:{ session }, error:null }; },
       async signOut(){ localStorage.setItem('bouchon_deconnecte','1'); ec.forEach(cb=>cb('SIGNED_OUT', null)); return { error:null }; },
     },
     async rpc(nom, args){
@@ -174,6 +182,9 @@ http.createServer(async (req, res) => {
         if (/save_mine/.test(nom)) journal.ecritures.push({ nom, refus: e.message });
         res.writeHead(400, { 'Content-Type': 'application/json' }); return res.end(JSON.stringify({ message: e.message }));
       }
+    }
+    if (u.pathname === '/functions/v1/zeste-passkey' && traiterPasskey) {   // VRAIE fonction Face ID ; origines autorisées = ce serveur d'essai
+      const [s, h, t] = await versFonction(req, u, r => traiterPasskey(r, { ...ENV_OR, ORIGINES: ['http://localhost:' + PORT, 'http://127.0.0.1:' + PORT] }, fauxReseau)); res.writeHead(s, h); return res.end(t);
     }
     if (u.pathname === '/functions/v1/zeste-or-cours') {
       const [s, h, t] = await versFonction(req, u, r => traiterOr(r, ENV_OR, fauxReseau)); res.writeHead(s, h); return res.end(t);

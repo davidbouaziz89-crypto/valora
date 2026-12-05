@@ -1131,6 +1131,20 @@
   .vfield-row{display:flex;gap:8px;align-items:stretch}
   .vfield-row .field-wrap{flex:1;min-width:0}
   .vbusy{opacity:.6;pointer-events:none}
+  /* ============ FACE ID ============ */
+  .fid-login{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;border:none;border-radius:16px;padding:14px;cursor:pointer;
+    font-weight:800;font-size:16px;color:#fff;background:linear-gradient(135deg,#2b2440,#51437a);box-shadow:0 8px 20px rgba(43,36,64,.3)}
+  .fid-login:active{transform:scale(.98)} .fid-login:disabled{opacity:.6}
+  .fid-login svg, .fid-ic svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .fid-ou{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12.5px;font-weight:800;margin:2px 0}
+  .fid-ou::before,.fid-ou::after{content:"";flex:1;height:1.5px;background:var(--line)}
+  .fid-ic{width:86px;height:86px;margin:6px auto 12px;border-radius:26px;display:grid;place-items:center;color:#fff;
+    background:linear-gradient(160deg,#5d4fa0,#2b2440);box-shadow:0 14px 28px -10px #2b2440, inset 0 1px 0 rgba(255,255,255,.3)}
+  .fid-ic svg{width:50px;height:50px;stroke-width:1.4}
+  .fid-centre{text-align:center}
+  .fid-err{color:var(--red);font-weight:700;font-size:13.5px;min-height:18px}
+  .fid-bloc{display:flex;flex-direction:column;gap:10px}
+  .fid-centre h3{padding-right:0!important}
 </style>
 </head>
 <body>
@@ -1534,6 +1548,7 @@
     <div class="share-h">🔐 Mon compte</div>
     <div id="authOut">
       <p class="set-hint" style="margin-top:2px">Connecte-toi avec ton identifiant habituel (le même que Zeste et le portail) pour retrouver tes prêts, ton or, tes coffres et tes montres sur <b>tous tes appareils</b>.</p>
+      <div class="fid-bloc" style="display:none"><button class="fid-login" data-err="authMsg"></button><div class="fid-ou">ou avec ton mot de passe</div></div>
       <input class="field auth-inp" id="authEmail" type="email" placeholder="Email" autocomplete="username" autocapitalize="none" />
       <input class="field auth-inp" id="authPass" type="password" placeholder="Mot de passe" autocomplete="current-password" />
       <button class="share-btn primary" id="loginBtn">Se connecter</button>
@@ -1541,6 +1556,7 @@
     </div>
     <div id="authIn" style="display:none">
       <p class="set-hint" style="margin-top:2px" id="authWho">✅ Connecté.</p>
+      <div class="rec-toggle" id="fidRow" style="display:none;margin:4px 0 12px"><div class="switch" id="fidSw"></div><div>Connexion avec <span class="fid-nom">Face ID</span></div></div>
       <p class="set-hint">Tes données se synchronisent sur tous les appareils connectés avec ce compte. 🔄</p>
       <button class="share-btn danger" id="logoutBtn">Se déconnecter</button>
     </div>
@@ -1561,6 +1577,23 @@
   </div>
 </div>
 
+<!-- proposition d'activer Face ID (après une connexion par mot de passe) -->
+<div class="sheet-bg" id="fidBg" style="z-index:94"></div>
+<div class="sheet" id="fidSheet" style="z-index:95">
+  <button class="sheet-x" id="fidX" aria-label="Fermer">✕</button>
+  <div class="grab"></div>
+  <div class="sheet-body fid-centre">
+    <div class="fid-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1.2M15 9.5v1.2M12 9.5v3.2l-1 .8M9 15.5c.9.8 1.9 1.2 3 1.2s2.1-.4 3-1.2"/></svg></div>
+    <h3>Te connecter avec <span class="fid-nom">Face ID</span> ?</h3>
+    <p class="set-hint" style="font-size:14.5px">La prochaine fois, un regard suffira : plus besoin de retaper ton e-mail ni ton mot de passe sur cet appareil. Ton mot de passe reste valable, et tu peux désactiver ce choix dans les réglages.</p>
+    <div class="fid-err" id="fidErr"></div>
+  </div>
+  <div class="sheet-foot" style="flex-direction:column">
+    <button class="submit" id="fidOui" style="flex:none">Activer <span class="fid-nom">Face ID</span></button>
+    <button class="share-btn" id="fidPlusTard" style="margin-top:0;border:none;background:none;color:var(--muted)">Plus tard</button>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <div class="snack" id="snack"><span class="m" id="snackMsg"></span><button id="snackUndo">↩︎ Annuler</button></div>
 <div class="sync-pill" id="syncPill">🔄 Synchronisé</div>
@@ -1571,6 +1604,7 @@
   <h2>Bienvenue sur Valora</h2>
   <p>Tes prêts, ton or, tes coffres et tes montres. Connecte-toi avec ton identifiant habituel pour les retrouver sur <b>tous tes appareils</b>.</p>
   <div class="wcard">
+    <div class="fid-bloc" style="display:none"><button class="fid-login" data-err="wErr"></button><div class="fid-ou">ou avec ton mot de passe</div></div>
     <input class="field" id="wEmail" type="email" placeholder="Email" autocomplete="username" autocapitalize="none" />
     <input class="field" id="wPass" type="password" placeholder="Mot de passe" autocomplete="current-password" />
     <div class="werr" id="wErr"></div>
@@ -2281,7 +2315,7 @@ document.getElementById('fab').onclick = ()=>{
 
 /* ============ RÉGLAGES ============ */
 const setSheet = document.getElementById('setSheet'), setBg = document.getElementById('setBg');
-function openSettings(){ renderBackups(); setBg.classList.add('open'); setSheet.classList.add('open'); }
+function openSettings(){ if(cloud.on && window.fidOK && !fidLocal()) fidPreparer('inscription'); renderBackups(); setBg.classList.add('open'); setSheet.classList.add('open'); }
 function closeSettings(){ setBg.classList.remove('open'); setSheet.classList.remove('open'); }
 document.getElementById('gear').onclick = openSettings;
 setBg.onclick = closeSettings;
@@ -2624,6 +2658,7 @@ function ensureShape(){
 
 /* ----- UI compte (connexion) ----- */
 function updateShareUI(){
+  if(window.fidOK) fidMajUI();
   const out=document.getElementById('authOut'), inn=document.getElementById('authIn');
   if(!out||!inn) return;
   if(cloud.on){
@@ -2640,6 +2675,7 @@ async function doLogin(email, pass, errEl, btn){
   const {error} = await cloud.sb.auth.signInWithPassword({ email, password:pass });
   if(btn){ btn.textContent=old; btn.disabled=false; }
   if(error){ if(errEl) errEl.textContent='❌ '+(/invalid login/i.test(error.message)?'Email ou mot de passe incorrect':error.message); return false; }
+  setTimeout(()=>{ if(window.fidOK) fidProposer(); }, 900);   // proposer Face ID après une connexion classique
   return true;
 }
 const loginBtn = document.getElementById('loginBtn');
@@ -2702,6 +2738,131 @@ enableSwipeDown(sheet, closeSheet);
 enableSwipeDown(setSheet, closeSettings);
 enableSwipeDown(document.getElementById('loanSheet'), closeLoan);
 enableSwipeDown(document.getElementById('rembSheet'), closeRemb);
+
+/* ============ CONNEXION AVEC FACE ID (passkey WebAuthn) ============
+   La clé privée reste dans l'iPhone (trousseau), déverrouillée par Face ID. Le serveur (fonction zeste-passkey) ne garde
+   que la clé publique, vérifie la signature d'un défi à usage unique, puis ouvre une session normale.
+   Le mot de passe reste toujours utilisable. valora a ses propres clés (indépendantes des autres applis). */
+const FID_APPLI = 'valora', FID_CLE = 'valora_faceid', FID_NON = 'valora_faceid_non';
+const FID_NOM = /iPhone|iPad|iPod/.test(navigator.userAgent) ? 'Face ID' : /Mac/.test(navigator.platform||'') ? 'Touch ID' : 'la biométrie de l\'appareil';
+const fidB = o => { const u = new Uint8Array(o); let s = ''; for(let i=0;i<u.length;i++) s += String.fromCharCode(u[i]); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+const fidD = s => { const b = atob(String(s).replace(/-/g,'+').replace(/_/g,'/')), u = new Uint8Array(b.length); for(let i=0;i<b.length;i++) u[i] = b.charCodeAt(i); return u; };
+function fidLocal(){ try{ return JSON.parse(localStorage.getItem(FID_CLE) || 'null'); }catch(e){ return null; } }
+let fidDispo = null;   // l'appareil sait-il faire Face ID / Touch ID dans cette page ?
+async function fidDisponible(){
+  if(fidDispo !== null) return fidDispo;
+  try{ fidDispo = !!(window.PublicKeyCredential && navigator.credentials && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }catch(e){ fidDispo = false; }
+  return fidDispo;
+}
+async function fidAppel(corps, connecte){
+  let jeton = SB_KEY;
+  if(connecte){ const s = cloud.sb ? await cloud.sb.auth.getSession() : null; jeton = s && s.data && s.data.session && s.data.session.access_token; if(!jeton) throw new Error('Connecte-toi d\'abord avec ton mot de passe.'); }
+  let r; try{ r = await fetch(SB_URL+'/functions/v1/zeste-passkey', { method:'POST', headers:{ 'Content-Type':'application/json', apikey:SB_KEY, Authorization:'Bearer '+jeton }, body:JSON.stringify({ appli:FID_APPLI, ...corps }) }); }
+  catch(e){ throw new Error('🌐 Pas de connexion internet'); }
+  const j = await r.json().catch(()=>null);
+  if(!j || !j.ok){ const e = new Error((j && j.message) || 'Service momentanément indisponible.'); e.code = j && j.erreur; throw e; }
+  return j;
+}
+/* Safari n'ouvre Face ID que dans le geste de l'utilisateur : le défi est donc demandé AVANT l'appui (valable 5 min,
+   usage unique), et redemandé après chaque tentative. */
+const fidPret = { inscription:null, connexion:null };
+async function fidPreparer(quoi){
+  try{
+    const l = fidLocal();
+    const j = quoi==='inscription' ? await fidAppel({ action:'inscription-options' }, true) : await fidAppel({ action:'connexion-options', id:(l && l.id) || undefined });
+    fidPret[quoi] = { o:j.options, t:Date.now() };
+  }catch(e){ fidPret[quoi] = null; }
+}
+async function fidOptions(quoi){
+  let p = fidPret[quoi]; fidPret[quoi] = null;
+  if(!p || Date.now() - p.t > 240000){
+    const l = fidLocal();
+    const j = quoi==='inscription' ? await fidAppel({ action:'inscription-options' }, true) : await fidAppel({ action:'connexion-options', id:(l && l.id) || undefined });
+    p = { o:j.options };
+  }
+  return p.o;
+}
+const fidAnnule = e => e && (e.name==='NotAllowedError' || e.name==='AbortError');
+async function fidActiver(){
+  const o = await fidOptions('inscription');
+  let c;
+  try{
+    c = await navigator.credentials.create({ publicKey:{ ...o, challenge:fidD(o.challenge), user:{ ...o.user, id:fidD(o.user.id) },
+      excludeCredentials:(o.excludeCredentials||[]).map(x=>({ ...x, id:fidD(x.id) })) } });
+  }catch(e){
+    if(e && e.name==='InvalidStateError'){   // cet appareil a déjà une clé pour ce compte : on la réutilise
+      localStorage.setItem(FID_CLE, JSON.stringify({ id:null, email:cloud.email||'' })); localStorage.removeItem(FID_NON); return true; }
+    if(fidAnnule(e)) return false;
+    throw new Error(FID_NOM+' n\'a pas pu être activé sur cet appareil.');
+  }
+  const j = await fidAppel({ action:'inscription', id:fidB(c.rawId), clientDataJSON:fidB(c.response.clientDataJSON), attestationObject:fidB(c.response.attestationObject),
+    appareil:(/iPhone/.test(navigator.userAgent) ? 'iPhone' : /iPad/.test(navigator.userAgent) ? 'iPad' : /Mac/.test(navigator.platform||'') ? 'Mac' : 'Appareil') }, true);
+  localStorage.setItem(FID_CLE, JSON.stringify({ id:j.id, email:cloud.email||'' })); localStorage.removeItem(FID_NON);
+  return true;
+}
+async function fidDesactiver(){
+  const l = fidLocal();
+  await fidAppel({ action:'supprimer', id:(l && l.id) || undefined }, true);
+  localStorage.removeItem(FID_CLE);
+}
+async function fidConnexion(){
+  const o = await fidOptions('connexion');
+  let c;
+  try{ c = await navigator.credentials.get({ publicKey:{ challenge:fidD(o.challenge), rpId:o.rpId, timeout:o.timeout, userVerification:o.userVerification,
+    allowCredentials:(o.allowCredentials||[]).map(x=>({ ...x, id:fidD(x.id) })) } }); }
+  catch(e){ if(fidAnnule(e)) return false; throw new Error(FID_NOM+' n\'est pas disponible. Utilise ton mot de passe.'); }
+  let j;
+  try{ j = await fidAppel({ action:'connexion', id:fidB(c.rawId), clientDataJSON:fidB(c.response.clientDataJSON), authenticatorData:fidB(c.response.authenticatorData), signature:fidB(c.response.signature) }); }
+  catch(e){ if(e.code==='refus'){ localStorage.removeItem(FID_CLE); throw new Error(FID_NOM+' n\'est plus reconnu pour ce compte. Connecte-toi avec ton mot de passe, puis réactive-le.'); } throw e; }
+  const { error } = await cloud.sb.auth.setSession({ access_token:j.access_token, refresh_token:j.refresh_token });
+  if(error) throw new Error('Session impossible à ouvrir. Utilise ton mot de passe.');
+  return true;
+}
+/* ----- écran ----- */
+const FID_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2"/><path d="M9 9.5v1.2M15 9.5v1.2M12 9.5v3.2l-1 .8M9 15.5c.9.8 1.9 1.2 3 1.2s2.1-.4 3-1.2"/></svg>';
+async function fidMajUI(){
+  const dispo = await fidDisponible(), l = fidLocal();
+  document.querySelectorAll('.fid-nom').forEach(e=>{ e.textContent = FID_NOM; });
+  document.querySelectorAll('.fid-bloc').forEach(b=>{ b.style.display = (dispo && l && !cloud.on) ? 'flex' : 'none'; });
+  const rg = document.getElementById('fidRow'); if(rg) rg.style.display = (dispo && cloud.on) ? 'flex' : 'none';
+  const sw = document.getElementById('fidSw'); if(sw) sw.classList.toggle('on', !!l);
+  if(dispo && l && !cloud.on && !fidPret.connexion) fidPreparer('connexion');
+}
+document.querySelectorAll('.fid-login').forEach(b=>{
+  b.innerHTML = FID_SVG+'<span>Se connecter avec <span class="fid-nom"></span></span>';
+  b.onclick = async ()=>{
+    const err = document.getElementById(b.dataset.err); if(err) err.textContent = '';
+    b.disabled = true;
+    try{ if(await fidConnexion()){ const w = document.getElementById('welcome'); if(w) w.classList.remove('show'); toast('Connecté avec '+FID_NOM+' 🎉'); } }
+    catch(e){ if(err) err.textContent = '❌ '+e.message; else toast('❌ '+e.message, 3500); }
+    b.disabled = false; fidMajUI();
+  };
+});
+const fidBg = document.getElementById('fidBg'), fidSheet = document.getElementById('fidSheet');
+function fidFermer(){ fidBg.classList.remove('open'); fidSheet.classList.remove('open'); }
+async function fidProposer(){   // après une connexion par mot de passe : une seule proposition, jamais insistante
+  if(!cloud.on || fidLocal() || localStorage.getItem(FID_NON)==='1' || !(await fidDisponible())) return;
+  document.getElementById('fidErr').textContent = ''; fidPreparer('inscription');
+  fidBg.classList.add('open'); fidSheet.classList.add('open');
+}
+document.getElementById('fidOui').onclick = async function(){
+  const err = document.getElementById('fidErr'); err.textContent = ''; this.disabled = true;
+  try{ if(await fidActiver()){ fidFermer(); toast('✅ '+FID_NOM+' activé'); } else fidPreparer('inscription'); }
+  catch(e){ err.textContent = '❌ '+e.message; fidPreparer('inscription'); }
+  this.disabled = false; fidMajUI();
+};
+document.getElementById('fidPlusTard').onclick = ()=>{ localStorage.setItem(FID_NON, '1'); fidFermer(); toast('Tu pourras l\'activer dans les réglages'); };
+fidBg.onclick = fidFermer; document.getElementById('fidX').onclick = fidFermer;
+document.getElementById('fidSw').onclick = async function(){
+  if(this.dataset.occupe) return; this.dataset.occupe = '1';
+  try{
+    if(fidLocal()){ if(confirm('Désactiver la connexion avec '+FID_NOM+' sur cet appareil ? Tu te connecteras avec ton mot de passe.')){ await fidDesactiver(); toast(FID_NOM+' désactivé'); } }
+    else if(await fidActiver()) toast('✅ '+FID_NOM+' activé');
+  }catch(e){ toast('❌ '+e.message, 3500); }
+  delete this.dataset.occupe; fidMajUI(); if(cloud.on && !fidLocal()) fidPreparer('inscription');
+};
+window.fidOK = true;   // le module est entièrement chargé
+fidMajUI();
 
 /* Clavier iOS : les fenêtres remontent au-dessus du clavier (API visualViewport) */
 if(window.visualViewport){
